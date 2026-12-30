@@ -17,6 +17,7 @@ import {
   formatPercentOneDecimal,
 } from "@/lib/mileage";
 import { useAppStore } from "@/lib/store";
+import { todayInToronto } from "@/lib/dates";
 import { formatCents } from "@/lib/format";
 import {
   downloadAccountantExcel,
@@ -64,14 +65,20 @@ export function AnnualSummaryScreen({
   const { activeAccount } = useAppStore();
   const { revenues, expenses, invoices, salon } = activeAccount;
   const mileageTrips = activeAccount.mileageTrips ?? [];
-  const [startDate, setStartDate] = useState("2026-01-01");
-  const [endDate, setEndDate] = useState("2026-12-31");
+  const [startDate, setStartDate] = useState(
+    () => `${todayInToronto().slice(0, 4)}-01-01`
+  );
+  const [endDate, setEndDate] = useState(
+    () => `${todayInToronto().slice(0, 4)}-12-31`
+  );
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [selectedBarIdx, setSelectedBarIdx] = useState<number | null>(null);
 
   const from = startDate <= endDate ? startDate : endDate;
   const to = startDate <= endDate ? endDate : startDate;
-  const displayYear = Number.parseInt(to.slice(0, 4), 10) || 2026;
+  const displayYear =
+    Number.parseInt(to.slice(0, 4), 10) ||
+    Number(todayInToronto().slice(0, 4));
 
   // Totaux exacts sur la période choisie
   const periodSummary = computePeriodSummary(

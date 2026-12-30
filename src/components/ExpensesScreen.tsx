@@ -16,6 +16,7 @@ import {
 import { ExpenseEntry, ReceiptAttachment } from "@/lib/finance";
 import { canAccessReceipt, processReceiptFile } from "@/lib/receipts";
 import { DEFAULT_EXPENSE_CATEGORIES, useAppStore } from "@/lib/store";
+import { todayInToronto } from "@/lib/dates";
 import { formatCents } from "@/lib/format";
 import { MileageSection } from "./MileageSection";
 
@@ -42,7 +43,7 @@ export function ExpensesScreen({
   const [subMode, setSubMode] = useState<"expenses" | "mileage">("expenses");
   const [filterMissing, setFilterMissing] = useState(false);
   const [formOpen, setFormOpen] = useState(Boolean(initialOpenAdd));
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(() => todayInToronto());
   const [category, setCategory] = useState(DEFAULT_EXPENSE_CATEGORIES[0]);
   const [description, setDescription] = useState("");
   const [amountStr, setAmountStr] = useState("");
@@ -190,6 +191,7 @@ export function ExpensesScreen({
           onClick={() => {
             setReceiptError(null);
             setPendingReceipt(null);
+            setDate(todayInToronto());
             setFormOpen(true);
           }}
           className="min-h-[44px] px-4 rounded-xl bg-[#94B432] hover:bg-[#83A129] text-white font-semibold text-sm flex items-center gap-1.5 cursor-pointer"

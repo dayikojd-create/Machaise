@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
+import { todayInToronto } from "@/lib/dates";
 
 // Limite en mémoire par salon et par jour (50 envois/jour/salon)
 const dailySendCounter = new Map<string, number>();
@@ -45,7 +46,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const todayKey = `${salonId}:${new Date().toISOString().slice(0, 10)}`;
+    const todayKey = `${salonId}:${todayInToronto()}`;
     const currentCount = dailySendCounter.get(todayKey) ?? 0;
     if (currentCount >= 50) {
       return NextResponse.json(

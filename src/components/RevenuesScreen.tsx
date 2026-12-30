@@ -20,6 +20,7 @@ import {
   DEFAULT_SERVICES,
   useAppStore,
 } from "@/lib/store";
+import { todayInToronto } from "@/lib/dates";
 import { formatCents } from "@/lib/format";
 import { InvoiceModal } from "./InvoiceModal";
 
@@ -45,7 +46,7 @@ export function RevenuesScreen({
 
   const [formOpen, setFormOpen] = useState(Boolean(initialOpenAdd));
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(() => todayInToronto());
   const [service, setService] = useState(DEFAULT_SERVICES[0]);
   const [amountStr, setAmountStr] = useState("");
   const [tipStr, setTipStr] = useState("0");
@@ -150,6 +151,7 @@ export function RevenuesScreen({
           onClick={() => {
             setEditingId(null);
             setActionError(null);
+            setDate(todayInToronto());
             setFormOpen(true);
           }}
           className="min-h-[44px] px-4 rounded-xl bg-[#94B432] hover:bg-[#83A129] text-white font-semibold text-sm flex items-center gap-1.5 cursor-pointer"
