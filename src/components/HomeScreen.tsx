@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { classifyBookings, toTorontoDateStr, toTorontoTime24 } from "@/lib/bookings";
 import { useAppStore } from "@/lib/store";
+import { todayInToronto } from "@/lib/dates";
 import { formatCents } from "@/lib/format";
 
 interface HomeScreenProps {
@@ -40,7 +41,7 @@ export function HomeScreen({
 
   const [todayStr, setTodayStr] = React.useState("");
   React.useEffect(() => {
-    setTodayStr(new Date().toISOString().slice(0, 10));
+    setTodayStr(todayInToronto());
   }, []);
   const currentMonthPrefix = todayStr ? todayStr.slice(0, 7) : "";
 

@@ -20,6 +20,7 @@ import {
   MileageTrip,
   parseKmToTenths,
 } from "@/lib/mileage";
+import { todayInToronto } from "@/lib/dates";
 import { useAppStore } from "@/lib/store";
 
 export function MileageSection() {
@@ -35,11 +36,13 @@ export function MileageSection() {
   const trips = activeAccount.mileageTrips ?? [];
   const frequentTrips = activeAccount.frequentTrips ?? [];
 
-  const [selectedMonth, setSelectedMonth] = useState("2026-12");
+  const [selectedMonth, setSelectedMonth] = useState(() =>
+    todayInToronto().slice(0, 7)
+  );
   const [formOpen, setFormOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
 
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(() => todayInToronto());
   const [departure, setDeparture] = useState("");
   const [destination, setDestination] = useState("");
   const [reason, setReason] = useState<MileageReason>(MILEAGE_REASONS[0]);
@@ -67,7 +70,7 @@ export function MileageSection() {
 
   const openNewForm = () => {
     setEditingId(null);
-    setDate(new Date().toISOString().slice(0, 10));
+    setDate(todayInToronto());
     setDeparture("");
     setDestination("");
     setReason(MILEAGE_REASONS[0]);
@@ -93,7 +96,7 @@ export function MileageSection() {
 
   const handleQuickAddFrequent = (ft: FrequentTrip) => {
     addMileageTrip({
-      date: new Date().toISOString().slice(0, 10),
+      date: todayInToronto(),
       departure: ft.departure,
       destination: ft.destination,
       reason: ft.reason,

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { RotateCcw, CheckCircle2, AlertTriangle, Info } from "lucide-react";
 import { computeYearOdometerStats } from "@/lib/mileage";
+import { todayInToronto } from "@/lib/dates";
 import { useAppStore } from "@/lib/store";
 
 export function SettingsScreen() {
@@ -10,7 +11,13 @@ export function SettingsScreen() {
     useAppStore();
   const { salon } = activeAccount;
   const [savedToast, setSavedToast] = useState(false);
-  const [odoYear, setOdoYear] = useState(2026);
+  const [currentYear] = useState(() => Number(todayInToronto().slice(0, 4)));
+  const [odoYear, setOdoYear] = useState(currentYear);
+  // De 2025 (première année offerte) à l'année prochaine
+  const odoYears = Array.from(
+    { length: currentYear + 1 - 2025 + 1 },
+    (_, i) => 2025 + i
+  );
   const odo = activeAccount.odometers?.[odoYear];
   const odoStats = computeYearOdometerStats(
     activeAccount.mileageTrips ?? [],
@@ -303,7 +310,7 @@ export function SettingsScreen() {
             onChange={(e) => setOdoYear(Number(e.target.value))}
             className="min-h-[44px] px-3 rounded-xl border border-[#EAECE8] text-sm bg-white font-semibold"
           >
-            {[2025, 2026, 2027].map((y) => (
+            {odoYears.map((y) => (
               <option key={y} value={y}>
                 {y}
               </option>

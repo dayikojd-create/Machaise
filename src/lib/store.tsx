@@ -21,6 +21,7 @@ import {
   PaymentMethod,
   RevenueEntry,
 } from "./finance";
+import { todayInToronto } from "./dates";
 import { SalonProfile } from "./invoice-pdf";
 
 export const DEFAULT_SERVICES = [
@@ -330,7 +331,7 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
       id: `inv-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       revenueId,
       invoiceNumber,
-      issuedAt: new Date().toISOString().slice(0, 10),
+      issuedAt: todayInToronto(),
       clientName: clientName.trim(),
       clientEmail: clientEmail?.trim() || undefined,
       status: "created",
@@ -352,7 +353,7 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
   };
 
   const cancelInvoice = (invoiceId: string) => {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayInToronto();
     updateActive((acc) => ({
       ...acc,
       invoices: acc.invoices.map((inv) =>

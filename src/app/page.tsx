@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useSyncExternalStore } from "react";
+import { getMonthRange, todayInToronto } from "@/lib/dates";
 import { AppStoreProvider } from "@/lib/store";
 import { AppShell, TabKey } from "@/components/AppShell";
 import { HomeScreen } from "@/components/HomeScreen";
@@ -11,19 +12,27 @@ import { ExpensesScreen } from "@/components/ExpensesScreen";
 import { AnnualSummaryScreen } from "@/components/AnnualSummaryScreen";
 import { SettingsScreen } from "@/components/SettingsScreen";
 
-function getMonthRange(year: number, month: number) {
-  const mStr = String(month).padStart(2, "0");
-  const lastDay = new Date(year, month, 0).getDate();
-  return {
-    start: `${year}-${mStr}-01`,
-    end: `${year}-${mStr}-${String(lastDay).padStart(2, "0")}`,
-  };
-}
+const noSubscription = () => () => {};
+const noDateOnServer = () => "";
 
 function MaChaiseApp() {
   const [activeTab, setActiveTab] = useState<TabKey>("dashboard");
-  const [startDate, setStartDate] = useState("2026-12-01");
-  const [endDate, setEndDate] = useState("2026-12-31");
+  // Page générée d'avance : la date du jour n'est connue que dans le navigateur
+  const today = useSyncExternalStore(
+    noSubscription,
+    todayInToronto,
+    noDateOnServer
+  );
+  // Période choisie à la main ; sinon, le mois en cours
+  const [chosenRange, setChosenRange] = useState<{
+    start: string;
+    end: string;
+  } | null>(null);
+  const range =
+    chosenRange ??
+    (today
+      ? getMonthRange(Number(today.slice(0, 4)), Number(today.slice(5, 7)))
+      : null);
   const [openAddRevenue, setOpenAddRevenue] = useState(false);
   const [openAddExpense, setOpenAddExpense] = useState(false);
 
@@ -46,14 +55,11 @@ function MaChaiseApp() {
         />
       )}
 
-      {activeTab === "dashboard" && (
+      {activeTab === "dashboard" && range && (
         <DashboardScreen
-          startDate={startDate}
-          endDate={endDate}
-          onChangeRange={(s, e) => {
-            setStartDate(s);
-            setEndDate(e);
-          }}
+          startDate={range.start}
+          endDate={range.end}
+          onChangeRange={(start, end) => setChosenRange({ start, end })}
           onOpenAnnual={() => setActiveTab("annual")}
         />
       )}
@@ -77,9 +83,7 @@ function MaChaiseApp() {
       {activeTab === "annual" && (
         <AnnualSummaryScreen
           onSelectMonth={(y, m) => {
-            const range = getMonthRange(y, m);
-            setStartDate(range.start);
-            setEndDate(range.end);
+            setChosenRange(getMonthRange(y, m));
             setActiveTab("dashboard");
           }}
           onBackToMonth={() => setActiveTab("dashboard")}
