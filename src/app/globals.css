@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-sans), system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  --bg-canvas: #f7f8f6;
+  --bg-card: #ffffff;
+  --border-subtle: #eaece8;
+  --olive-primary: #94b432;
+  --olive-dark: #5c7418;
+  --olive-soft: #f3f8e4;
+  --text-primary: #111827;
+  --text-muted: #6b7280;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
